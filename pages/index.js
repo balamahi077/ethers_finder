@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import webmodal from 'web3modal';
 import { ethers } from 'ethers';
+import Image from 'next/image';
 
 import imageEth from '../logo.png'
 import creater from '../finder.png'
@@ -35,12 +36,13 @@ const Home = () => {
     }
 
 
-    const address = "0x4838B106FCe9647Bdf1E7877BF73cE8B0BAD5f97";
+    const address = "0xE0e132c9F9a5a67dCc3f807C37C2Dd2E7C1A4e65";
 
     // const balance = await provider.getBalance(accounts[0]);
     const balance = await provider.getBalance(address);
-    const showBalance = `${ethers.utils.formatEther(balance)}`;
-    console.log(showBalance);
+    const showBalance = `${ethers.utils.formatEther(balance)} ETH\n`;
+    // console.log(showBalance);
+    setBalance(showBalance);
 
   };
 
@@ -59,17 +61,72 @@ const Home = () => {
     checkIfWalletConnected();
   });
 
+  useEffect(() => {
+    async function accountChanged() {
+      window.ethereum.on("accountsChanged", async function() {
+        const accounts = await window.ethereum.request({
+          method: "eth_accounts",
+        });
+        if(accounts.length){
+          setCurrentAccount(accounts[0])
+        }else{
+          window.location.reload();
+        }
+      });
+    }
+    accountChanged();
+  }, []);
+
 
   return (
-    
-    <div>
+    <div className="card-container">
+      {!currentAccount ? "" : <span className="pro">PRO</span>}
+      <Image src={creater} alt='Profile' width={80} height={80} />
+      <h3>Check Ethereum Balance</h3>
       
-      <h1>
-        Welcome Bala
-      </h1>
+      {!currentAccount ?(
+        <div>
+          <div className="message">
+            <p>{failMessage}</p>
+          </div>
 
+          <Image src={imageEth} alt='Ethereum Logo' width={100} height={100}/>
+          <p>Welcome to Ether account balance checker</p>
+        </div>
+
+      ) : (
+        
+        <div>
+          <h6>Verified <span className= "tick">&#10004;</span></h6>
+          <p>
+            Ether account and balance Checker <br/> find account details
+          </p>
+          <div className="buttons">
+            <button className="primary ghost" onClick={()=> {}}>
+              Ether Account Details
+              </button>
+          </div>
+        </div>
+      )}
+      {!currentAccount && !connect ?(
+        <div className="buttons">
+          <button className="primary" onClick={()=> cWallet()}> Connect Wallet</button>
+        </div>
+
+      ) : (
+        <div className="skills">
+          <h6>Your Ether</h6>
+          <ul>
+            <li>Account</li>
+            <li>{currentAccount}</li>
+            <li>Balance</li>
+            <li>{balance}</li>
+
+          </ul>
+        </div>
+      )}
     </div>
-  )
-}
+  );
+};
 
 export default Home
