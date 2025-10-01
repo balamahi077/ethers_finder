@@ -44,7 +44,20 @@ const Home = () => {
 
   };
 
-  checkIfWalletConnected();
+  const cWallet = async()=>{
+    if(!window.ethereum) return console.log(failMessage);
+
+    const accounts = await window.ethereum.request({method: "eth_requestAccounts"})
+
+    setCurrentAccount(accounts[0]);
+
+    window.location.reload();
+  }
+
+
+  useEffect(() => {
+    checkIfWalletConnected();
+  });
 
 
   return (
